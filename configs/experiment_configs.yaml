@@ -1,0 +1,118 @@
+# Experimental Evaluation Scenarios
+
+experiments:
+  # Sudden Drift Experiments
+  - name: "sudden_drift_low_magnitude"
+    description: "Test response to low magnitude sudden drift"
+    drift_type: "sudden"
+    drift_points: [1000, 2000, 3000]
+    magnitudes: [0.2, 0.3]
+    dataset: "synthetic"
+    n_samples: 5000
+    n_features: 10
+    anomaly_ratio: 0.1
+    metrics: ['accuracy', 'recovery_time', 'adaptation_count', 'cost']
+    
+  - name: "sudden_drift_high_magnitude"
+    description: "Test response to high magnitude sudden drift"
+    drift_type: "sudden"
+    drift_points: [1500]
+    magnitudes: [1.0, 2.0]
+    dataset: "synthetic"
+    n_samples: 4000
+    n_features: 10
+    anomaly_ratio: 0.1
+    metrics: ['accuracy', 'recovery_time', 'adaptation_count']
+  
+  # Gradual Drift Experiments
+  - name: "gradual_drift_slow"
+    description: "Test detection of slow gradual drift"
+    drift_type: "gradual"
+    start_points: [1000]
+    end_points: [2000]
+    magnitudes: [0.5, 1.0]
+    dataset: "synthetic"
+    n_samples: 3000
+    metrics: ['accuracy', 'detection_delay', 'adaptation_count']
+  
+  - name: "gradual_drift_fast"
+    description: "Test detection of fast gradual drift"
+    drift_type: "gradual"
+    start_points: [1000]
+    end_points: [1300]
+    magnitudes: [0.8]
+    dataset: "synthetic"
+    n_samples: 3000
+    metrics: ['accuracy', 'detection_delay']
+  
+  # Recurring Drift Experiments
+  - name: "recurring_pattern_learning"
+    description: "Test historical model reuse for recurring drift"
+    drift_type: "recurring"
+    periods: [500, 1000]
+    n_cycles: 4
+    magnitudes: [0.6]
+    dataset: "synthetic"
+    n_samples: 5000
+    metrics: ['accuracy', 'recovery_time', 'reuse_success_rate']
+  
+  # False Alarm Robustness
+  - name: "noise_false_alarms"
+    description: "Test robustness to noise-induced false alarms"
+    drift_type: "noise"
+    noise_ratio: 0.1
+    std_multiplier: [1.5, 2.0, 3.0]
+    dataset: "synthetic"
+    n_samples: 3000
+    metrics: ['false_alarm_rate', 'unnecessary_adaptations']
+  
+  # Mixed Drift Scenarios
+  - name: "mixed_drift_sequence"
+    description: "Sequential different drift types"
+    mixed_scenario:
+      - {type: "sudden", point: 1000, magnitude: 0.5}
+      - {type: "gradual", start: 2000, end: 2500, magnitude: 0.7}
+      - {type: "recurring", period: 800, n_cycles: 2, magnitude: 0.4}
+    dataset: "synthetic"
+    n_samples: 6000
+    metrics: ['accuracy', 'adaptation_count', 'cost', 'recovery_time']
+
+# Baseline Configurations
+baselines:
+  - name: "no_adaptation"
+    description: "Static model with no drift handling"
+    enable_drift_detection: false
+    enable_adaptation: false
+  
+  - name: "always_retrain"
+    description: "Full model reset on every drift detection"
+    enable_drift_detection: true
+    adaptation_strategy: "always_reset"
+  
+  - name: "fixed_window"
+    description: "Fixed sliding window, no characterization"
+    enable_drift_detection: true
+    enable_characterization: false
+    window_size: 500
+  
+  - name: "drift_aware_automl"
+    description: "Proposed method with full drift characterization"
+    enable_drift_detection: true
+    enable_characterization: true
+    enable_automl: true
+
+# Evaluation Settings
+evaluation:
+  n_runs_per_experiment: 5
+  random_seeds: [42, 123, 456, 789, 1011]
+  metrics_window: 100
+  save_intermediate_results: true
+  output_dir: "./data/results"
+  plot_results: true
+  
+# Reporting
+reporting:
+  generate_plots: true
+  plot_types: ['accuracy_over_time', 'drift_timeline', 'adaptation_costs', 'recovery_analysis']
+  export_formats: ['csv', 'json', 'pdf']
+  include_statistical_tests: true

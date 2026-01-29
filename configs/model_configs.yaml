@@ -1,0 +1,72 @@
+# Anomaly Detector Configurations
+detectors:
+  hoeffding_tree:
+    grace_period: 200
+    max_depth: null
+    split_confidence: 0.0000001
+  
+  adaptive_random_forest:
+    n_models: 10
+    max_features: 'sqrt'
+    lambda_value: 6
+  
+  online_logistic_regression:
+    learning_rate: 0.01
+    l2: 0.0
+  
+  streaming_knn:
+    n_neighbors: 5
+    window_size: 1000
+
+# Drift Detector Configurations
+drift_detectors:
+  adwin:
+    delta: 0.002
+  
+  ddm:
+    warning_level: 2.0
+    drift_level: 3.0
+  
+  eddm:
+    # Uses default parameters
+  
+  composite:
+    detectors: ['adwin', 'ddm', 'eddm']
+    agreement_threshold: 0.5
+
+# Drift Characterizer Configuration
+drift_characterizer:
+  window_short: 100
+  window_long: 500
+  recurring_threshold: 0.85
+  noise_magnitude_threshold: 0.15
+
+# AutoML Controller Configuration
+automl_controller:
+  accuracy_weight: 0.5
+  stability_weight: 0.3
+  cost_weight: 0.2
+  learning_mode: 'rule'  # 'rule' or 'learned'
+
+# Ensemble Manager Configuration
+ensemble:
+  base_detectors: ['hoeffding', 'arf', 'lr']
+  voting: 'soft'  # 'hard', 'soft', or 'weighted'
+  weight_strategy: 'performance'  # 'uniform', 'performance', or 'recency'
+  max_detectors: 10
+  min_detectors: 3
+
+# Preprocessing Configuration
+preprocessing:
+  normalize: true
+  window_size: 100
+  handle_missing: 'mean'  # 'mean', 'forward_fill', or 'drop'
+
+# Feature Extraction Configuration
+feature_extraction:
+  window_size: 50
+  extract_temporal: true
+  extract_frequency: true
+  extract_statistical: true
+
+
